@@ -100,7 +100,7 @@ sequenceDiagram
 
 | Flow | Allowed path | Security boundary |
 |---|---|---|
-| Internet → application | ALB :80 redirects to :443; optional Cognito authentication before forwarding | ALB security group |
+| Internet → application | ALB :80 demo or :80→443; Cognito auth on HTTPS when enabled | ALB security group |
 | ALB → application | ALB SG → App SG :5000 | SG reference, no public app ingress |
 | Application → database | App SG → DB SG :3306 | SG reference |
 | Application → AWS/internet | Private subnet → NAT :443 | No public IP on app instances |
