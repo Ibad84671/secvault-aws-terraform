@@ -177,3 +177,40 @@ variable "tags" {
     SecurityClassification = "security-infrastructure"
   }
 }
+
+variable "enable_cognito_auth" {
+  description = "Protect the dashboard with Cognito authentication on the ALB HTTPS listener."
+  type        = bool
+  default     = false
+
+  validation {
+    condition = !var.enable_cognito_auth || (
+      var.alb_certificate_arn != null &&
+      var.app_domain != null &&
+      var.cognito_domain_prefix != null
+    )
+    error_message = "Cognito authentication requires alb_certificate_arn, app_domain, and cognito_domain_prefix."
+  }
+}
+
+variable "app_domain" {
+  description = "DNS name users visit for the dashboard, covered by the ACM certificate."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.app_domain == null || can(regex("^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$", var.app_domain))
+    error_message = "app_domain must be a valid DNS hostname without a URL scheme or path."
+  }
+}
+
+variable "cognito_domain_prefix" {
+  description = "Globally unique Cognito hosted UI prefix in the selected AWS Region."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.cognito_domain_prefix == null || can(regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", var.cognito_domain_prefix))
+    error_message = "cognito_domain_prefix must be 1-63 lowercase letters, numbers, or internal hyphens."
+  }
+}
