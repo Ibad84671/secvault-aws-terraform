@@ -184,7 +184,7 @@ variable "enable_cognito_auth" {
   default     = false
 
   validation {
-    condition = !var.enable_cognito_auth || (
+    condition     = !var.enable_cognito_auth || (
       var.alb_certificate_arn != null &&
       var.app_domain != null &&
       var.cognito_domain_prefix != null
