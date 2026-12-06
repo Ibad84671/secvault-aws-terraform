@@ -77,7 +77,7 @@ The ALB accepts an ACM certificate ARN. When provided, HTTP is redirected to HTT
 
 ## Cognito dashboard authentication
 
-When `enable_cognito_auth = true`, the ALB HTTPS listener runs an `authenticate-cognito` action before its forward action. Unauthenticated browser requests are redirected to the Cognito managed login page; the ALB accepts the OAuth authorization response at `/oauth2/idpresponse` and forwards authenticated requests to the private application target group.
+When `enable_cognito_auth = true`, the ALB HTTPS listener runs an `authenticate-cognito` action before its forward action. Unauthenticated browser requests are redirected to the Cognito hosted UI; the ALB accepts the OAuth authorization response at `/oauth2/idpresponse` and forwards authenticated requests to the private application target group.
 
 The user pool is configured with:
 - Email-based usernames and administrator-created accounts only.
