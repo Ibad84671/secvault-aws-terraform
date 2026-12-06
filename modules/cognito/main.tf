@@ -1,8 +1,8 @@
 data "aws_region" "current" {}
 
 resource "aws_cognito_user_pool" "dashboard" {
-  name                = "${var.project_name}-dashboard-users"
-  username_attributes = ["email"]
+  name                     = "${var.project_name}-dashboard-users"
+  username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
   mfa_configuration = "ON"
