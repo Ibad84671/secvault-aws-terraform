@@ -46,7 +46,7 @@ variable "enable_cognito_auth" {
   default     = false
 
   validation {
-    condition = !var.enable_cognito_auth || (
+    condition     = !var.enable_cognito_auth || (
       var.cognito_user_pool_arn != null &&
       var.cognito_user_pool_client_id != null &&
       var.cognito_user_pool_domain != null &&
