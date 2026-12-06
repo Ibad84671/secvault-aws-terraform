@@ -129,7 +129,7 @@ variable "desired_capacity" {
 }
 
 variable "alb_certificate_arn" {
-  description = "Optional ACM certificate ARN. When set, the ALB exposes HTTPS on port 443."
+  description = "ACM certificate ARN for HTTPS; required when Cognito dashboard authentication is enabled."
   type        = string
   default     = null
 }
