@@ -6,7 +6,7 @@ SecVault can protect its dashboard at the Application Load Balancer (ALB) using 
 
 1. A user opens `https://<app_domain>`.
 2. The ALB HTTPS listener checks its Cognito authentication action.
-3. Unauthenticated users are redirected to the Cognito managed login page.
+3. Unauthenticated users are redirected to the Cognito hosted UI.
 4. Cognito authenticates the user and requires TOTP-based MFA.
 5. Cognito returns the OAuth authorization response to the ALB callback at `/oauth2/idpresponse`.
 6. The ALB validates the response and forwards the request to the private application target group.
