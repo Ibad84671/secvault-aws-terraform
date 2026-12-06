@@ -17,7 +17,7 @@ SecVault is a security-focused AWS 3-tier workload that demonstrates defense-in-
 
 SecVault is intentionally more than a collection of AWS resources. It is an auditable security engineering exercise that connects controls to threats:
 
-- **Identity:** EC2 uses IAM roles and SSM instead of SSH keys.
+- **Identity:** EC2 uses IAM roles and SSM instead of SSH keys; an optional Cognito user pool protects the dashboard at the ALB.
 - **Network:** public ALB → private application tier → private RDS tier.
 - **Secrets:** RDS manages the master password in Secrets Manager; the password is never committed or templated into Terraform/user data.
 - **Encryption:** RDS and its managed secret use a customer-managed KMS key; audit logs use SSE-S3.
@@ -36,7 +36,7 @@ flowchart TB
     subgraph AWS["AWS Account / Deployment Region"]
         subgraph VPC["SecVault VPC"]
             IGW[Internet Gateway]
-            ALB[Public ALB\nHTTP or HTTPS]
+            ALB[Public ALB\nHTTPS + Cognito authentication]
             NAT[NAT Gateway\n1 by default / 1 per AZ optional]
 
             subgraph APP["Private Application Subnets"]
@@ -59,9 +59,12 @@ flowchart TB
         CW[CloudWatch Logs / Metrics]
         KMS[KMS Customer Key]
         SM[Secrets Manager\nRDS-managed secret]
+        Cognito[Cognito User Pool\nHosted UI + required TOTP MFA]
     end
 
     Internet --> IGW --> ALB
+    ALB -. unauthenticated browser redirect .-> Cognito
+    Cognito -. OAuth authorization code callback .-> ALB
     ALB --> ASG
     ASG --> RDS
     ASG --> NAT --> IGW
@@ -97,7 +100,7 @@ sequenceDiagram
 
 | Flow | Allowed path | Security boundary |
 |---|---|---|
-| Internet → application | ALB :80/:443 | ALB security group |
+| Internet → application | ALB :80 demo or :80→443; Cognito auth on HTTPS when enabled | ALB security group |
 | ALB → application | ALB SG → App SG :5000 | SG reference, no public app ingress |
 | Application → database | App SG → DB SG :3306 | SG reference |
 | Application → AWS/internet | Private subnet → NAT :443 | No public IP on app instances |
@@ -108,6 +111,7 @@ sequenceDiagram
 | Area | Control | Evidence / purpose |
 |---|---|---|
 | Identity | EC2 IAM role | Short-lived instance credentials instead of static keys |
+| Identity | Cognito + ALB authentication (optional) | Admin-created email users, required TOTP MFA, OAuth authorization-code flow |
 | Administration | SSM Managed Instance Core | Removes SSH exposure and key distribution |
 | Network | Private app + DB subnets | Reduces direct attack surface |
 | Network | SG chaining | ALB → app → DB trust boundaries |
@@ -149,6 +153,7 @@ secvault-aws-terraform/
 │   └── threat-model.md
 ├── modules/
 │   ├── alb/
+│   ├── cognito/
 │   ├── asg/
 │   ├── observability/
 │   ├── rds/
@@ -171,6 +176,7 @@ secvault-aws-terraform/
 - AWS CLI with permissions to provision the resources in this repository.
 - Terraform 1.11+.
 - An AWS account where GuardDuty is allowed to be enabled in the target region.
+- For Cognito authentication: a DNS hostname you control and an issued ACM certificate in the same Region as the ALB.
 
 ### 1. Configure variables
 
@@ -210,11 +216,17 @@ If `security_alert_email` is configured, confirm the SNS subscription email afte
 terraform output alb_dns_name
 terraform output cloudtrail_bucket_name
 terraform output security_alert_topic_arn
+terraform output dashboard_url
+terraform output cognito_user_pool_id
 ```
 
-### HTTPS
+### HTTPS and Cognito dashboard authentication
 
-Set `alb_certificate_arn` to an ACM certificate in the same region. SecVault then creates an HTTPS listener and redirects HTTP to HTTPS. Without a certificate, HTTP remains enabled for demo accessibility; this is an explicit deployment choice, not a claim that plaintext HTTP is preferred.
+Set `alb_certificate_arn` to an issued ACM certificate in the same Region as the ALB. SecVault then creates an HTTPS listener and redirects HTTP to HTTPS.
+
+To require sign-in, also set `enable_cognito_auth = true`, `app_domain`, and a Region-unique `cognito_domain_prefix`. The Cognito module provisions an admin-managed user pool with required TOTP MFA and an OAuth authorization-code app client. The ALB authenticates users before forwarding requests to Flask. See [Cognito Dashboard Authentication](docs/cognito-authentication.md) for DNS, ACM, user provisioning, and verification steps.
+
+Cognito authentication is opt-in so existing demo deployments remain compatible. When it is disabled and no certificate is configured, the original HTTP demo listener remains available.
 
 ## 🧪 Validation & Security Scanning
 
@@ -272,7 +284,8 @@ SecVault is **production-minded**, not a guarantee of production security.
 - A single AWS account and region deployment is not an organization-wide security boundary.
 - GuardDuty and Security Hub are region/account-aware; organization-level administration is outside this stack.
 - The application bootstrap uses the RDS master secret to initialize the demo schema. A larger production system should use a dedicated migration identity and a separate least-privilege runtime database user.
-- HTTP is intentionally retained when no ACM certificate is supplied.
+- Cognito authentication is opt-in (`enable_cognito_auth = false` by default) for compatibility with the original demo deployment. Enable it only with a DNS hostname and an issued ACM certificate.
+- When Cognito authentication is enabled, the HTTPS listener is required and HTTP redirects to HTTPS; the authenticated path is never served over plaintext HTTP.
 - Terraform state can contain sensitive infrastructure metadata; protect the backend and state access accordingly.
 - Security controls reduce risk; they do not make an AWS environment “fully secure” or “unhackable.”
 
@@ -281,6 +294,7 @@ SecVault is **production-minded**, not a guarantee of production security.
 - [Threat Model](docs/threat-model.md)
 - [Security Control Matrix](docs/security-control-matrix.md)
 - [Architecture Notes](docs/architecture.md)
+- [Cognito Dashboard Authentication](docs/cognito-authentication.md)
 - [Security Policy](SECURITY.md)
 - [Contribution Guide](CONTRIBUTING.md)
 

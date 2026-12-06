@@ -5,12 +5,18 @@ aws_region   = "us-east-1"
 environment  = "dev"
 project_name = "secvault"
 
-# Optional HTTPS. Supply an ACM certificate ARN to enable HTTPS and redirect HTTP to HTTPS.
+# Optional HTTPS. Supply an issued ACM certificate in this AWS Region.
 # alb_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/replace-me"
+
+# Optional Cognito dashboard authentication. Requires the ACM certificate above,
+# a DNS hostname covered by that certificate, and a unique Cognito domain prefix.
+# enable_cognito_auth = true
+# app_domain = "dashboard.example.com"
+# cognito_domain_prefix = "secvault-your-unique-prefix"
 
 # Cost / resilience trade-off.
 single_nat_gateway = true
-delection_protection = false
+deletion_protection = false
 multi_az = false
 
 # Optional security alert subscription. SNS will send a confirmation email.

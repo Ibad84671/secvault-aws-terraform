@@ -79,7 +79,7 @@ resource "aws_lb_listener" "http_redirect" {
 }
 
 resource "aws_lb_listener" "https" {
-  count = var.certificate_arn == null ? 0 : 1
+  count = var.certificate_arn == null || var.enable_cognito_auth ? 0 : 1
 
   load_balancer_arn = aws_lb.main.arn
   port              = 443
@@ -89,6 +89,38 @@ resource "aws_lb_listener" "https" {
 
   default_action {
     type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+resource "aws_lb_listener" "https_cognito" {
+  count = var.certificate_arn != null && var.enable_cognito_auth ? 1 : 0
+
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
+
+  default_action {
+    type  = "authenticate-cognito"
+    order = 1
+
+    authenticate_cognito {
+      user_pool_arn       = var.cognito_user_pool_arn
+      user_pool_client_id = var.cognito_user_pool_client_id
+      user_pool_domain    = var.cognito_user_pool_domain
+
+      on_unauthenticated_request  = "authenticate"
+      scope                       = "openid email profile"
+      session_cookie_name         = "SecVaultAuthSession"
+      session_timeout             = 3600
+    }
+  }
+
+  default_action {
+    type             = "forward"
+    order            = 2
     target_group_arn = aws_lb_target_group.app.arn
   }
 }
