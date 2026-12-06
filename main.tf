@@ -95,12 +95,12 @@ module "alb" {
   public_subnet_ids = module.vpc.public_subnet_ids
   alb_sg_id         = module.security.alb_security_group_id
   access_log_bucket = module.observability.cloudtrail_bucket_name
-  certificate_arn   = var.alb_certificate_arn
-  enable_cognito_auth = var.enable_cognito_auth
-  cognito_user_pool_arn = var.enable_cognito_auth ? module.cognito[0].user_pool_arn : null
+  certificate_arn             = var.alb_certificate_arn
+  enable_cognito_auth         = var.enable_cognito_auth
+  cognito_user_pool_arn       = var.enable_cognito_auth ? module.cognito[0].user_pool_arn : null
   cognito_user_pool_client_id = var.enable_cognito_auth ? module.cognito[0].user_pool_client_id : null
-  cognito_user_pool_domain = var.enable_cognito_auth ? module.cognito[0].user_pool_domain : null
-  tags              = local.common_tags
+  cognito_user_pool_domain    = var.enable_cognito_auth ? module.cognito[0].user_pool_domain : null
+  tags                        = local.common_tags
 }
 
 module "asg" {
