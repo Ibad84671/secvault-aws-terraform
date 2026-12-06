@@ -90,11 +90,11 @@ module "cognito" {
 module "alb" {
   source = "./modules/alb"
 
-  project_name      = var.project_name
-  vpc_id            = module.vpc.vpc_id
-  public_subnet_ids = module.vpc.public_subnet_ids
-  alb_sg_id         = module.security.alb_security_group_id
-  access_log_bucket = module.observability.cloudtrail_bucket_name
+  project_name                = var.project_name
+  vpc_id                      = module.vpc.vpc_id
+  public_subnet_ids           = module.vpc.public_subnet_ids
+  alb_sg_id                   = module.security.alb_security_group_id
+  access_log_bucket           = module.observability.cloudtrail_bucket_name
   certificate_arn             = var.alb_certificate_arn
   enable_cognito_auth         = var.enable_cognito_auth
   cognito_user_pool_arn       = var.enable_cognito_auth ? module.cognito[0].user_pool_arn : null
