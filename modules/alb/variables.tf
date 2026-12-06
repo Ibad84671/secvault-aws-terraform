@@ -39,3 +39,27 @@ variable "tags" {
   description = "Common resource tags."
   type        = map(string)
 }
+
+variable "enable_cognito_auth" {
+  description = "Require Cognito authentication before forwarding HTTPS requests."
+  type        = bool
+  default     = false
+}
+
+variable "cognito_user_pool_arn" {
+  description = "Cognito user pool ARN used by the ALB authentication action."
+  type        = string
+  default     = null
+}
+
+variable "cognito_user_pool_client_id" {
+  description = "Cognito app client ID used by the ALB authentication action."
+  type        = string
+  default     = null
+}
+
+variable "cognito_user_pool_domain" {
+  description = "Cognito hosted UI domain prefix used by the ALB authentication action."
+  type        = string
+  default     = null
+}
