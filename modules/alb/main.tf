@@ -111,8 +111,8 @@ resource "aws_lb_listener" "https_cognito" {
       user_pool_client_id = var.cognito_user_pool_client_id
       user_pool_domain    = var.cognito_user_pool_domain
 
-      on_unauthenticated_request = "authenticate"
-      scope                      = "openid email profile"
+      on_unauthenticated_request  = "authenticate"
+      scope                       = "openid email profile"
       session_cookie_name         = "SecVaultAuthSession"
       session_timeout             = 3600
     }
