@@ -246,9 +246,9 @@ resource "aws_sns_topic_subscription" "email" {
 }
 
 resource "aws_cloudwatch_event_rule" "guardduty" {
-  count         = var.enable_guardduty ? 1 : 0
-  name          = "${var.project_name}-guardduty-findings"
-  description   = "Route GuardDuty findings to the SecVault security notification topic."
+  count       = var.enable_guardduty ? 1 : 0
+  name        = "${var.project_name}-guardduty-findings"
+  description = "Route GuardDuty findings to the SecVault security notification topic."
   event_pattern = jsonencode({
     source      = ["aws.guardduty"]
     detail-type = ["GuardDuty Finding"]
@@ -263,9 +263,9 @@ resource "aws_cloudwatch_event_target" "guardduty" {
 }
 
 resource "aws_cloudwatch_event_rule" "securityhub" {
-  count         = var.enable_security_hub ? 1 : 0
-  name          = "${var.project_name}-securityhub-findings"
-  description   = "Route Security Hub findings to the SecVault security notification topic."
+  count       = var.enable_security_hub ? 1 : 0
+  name        = "${var.project_name}-securityhub-findings"
+  description = "Route Security Hub findings to the SecVault security notification topic."
   event_pattern = jsonencode({
     source      = ["aws.securityhub"]
     detail-type = ["Security Hub Findings - Imported"]
@@ -280,8 +280,8 @@ resource "aws_cloudwatch_event_target" "securityhub" {
 }
 
 resource "aws_cloudwatch_event_rule" "iam_changes" {
-  name          = "${var.project_name}-iam-security-changes"
-  description   = "Capture high-value IAM changes that can affect account security posture."
+  name        = "${var.project_name}-iam-security-changes"
+  description = "Capture high-value IAM changes that can affect account security posture."
   event_pattern = jsonencode({
     source = ["aws.iam"]
     detail = {
