@@ -6,7 +6,10 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
   statement {
     sid    = "AWSCloudTrailAclCheck"
     effect = "Allow"
-    principals { type = "Service" identifiers = ["cloudtrail.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
     actions   = ["s3:GetBucketAcl"]
     resources = [aws_s3_bucket.cloudtrail.arn]
     condition {
@@ -19,7 +22,10 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
   statement {
     sid    = "AWSCloudTrailWrite"
     effect = "Allow"
-    principals { type = "Service" identifiers = ["cloudtrail.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
     actions   = ["s3:PutObject"]
     resources = ["${aws_s3_bucket.cloudtrail.arn}/AWSLogs/${data.aws_caller_identity.current.account_id}/*"]
     condition {
@@ -37,7 +43,10 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
   statement {
     sid    = "ALBAccessLogWrite"
     effect = "Allow"
-    principals { type = "Service" identifiers = ["logdelivery.elasticloadbalancing.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["logdelivery.elasticloadbalancing.amazonaws.com"]
+    }
     actions   = ["s3:PutObject"]
     resources = ["${aws_s3_bucket.cloudtrail.arn}/${var.project_name}/alb/AWSLogs/${data.aws_caller_identity.current.account_id}/*"]
     condition {
@@ -50,7 +59,10 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
   statement {
     sid    = "DenyInsecureTransport"
     effect = "Deny"
-    principals { type = "*" identifiers = ["*"] }
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
     actions   = ["s3:*"]
     resources = [aws_s3_bucket.cloudtrail.arn, "${aws_s3_bucket.cloudtrail.arn}/*"]
     condition {
@@ -87,7 +99,11 @@ resource "aws_s3_bucket_versioning" "cloudtrail" {
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "cloudtrail" {
   bucket = aws_s3_bucket.cloudtrail.id
-  rule { apply_server_side_encryption_by_default { sse_algorithm = "AES256" } }
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "cloudtrail" {
@@ -126,7 +142,10 @@ resource "aws_cloudwatch_log_group" "vpc_flow" {
 data "aws_iam_policy_document" "flow_logs_assume_role" {
   statement {
     effect = "Allow"
-    principals { type = "Service" identifiers = ["vpc-flow-logs.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
     actions = ["sts:AssumeRole"]
   }
 }
@@ -190,7 +209,10 @@ data "aws_iam_policy_document" "security_topic" {
   statement {
     sid = "AllowEventBridgePublish"
     effect = "Allow"
-    principals { type = "Service" identifiers = ["events.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["events.amazonaws.com"]
+    }
     actions = ["sns:Publish"]
     resources = [aws_sns_topic.security.arn]
     condition {
