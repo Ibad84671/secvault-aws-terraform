@@ -37,3 +37,23 @@ output "security_alert_topic_arn" {
   description = "SNS topic receiving security EventBridge alerts."
   value       = module.observability.security_alert_topic_arn
 }
+
+output "dashboard_url" {
+  description = "HTTPS dashboard URL when Cognito authentication is enabled."
+  value       = var.enable_cognito_auth ? "https://${var.app_domain}" : null
+}
+
+output "cognito_user_pool_id" {
+  description = "Cognito user pool ID when dashboard authentication is enabled."
+  value       = var.enable_cognito_auth ? module.cognito[0].user_pool_id : null
+}
+
+output "cognito_user_pool_client_id" {
+  description = "Non-secret Cognito app client ID used by the ALB."
+  value       = var.enable_cognito_auth ? module.cognito[0].user_pool_client_id : null
+}
+
+output "cognito_hosted_ui_url" {
+  description = "Cognito hosted UI URL when dashboard authentication is enabled."
+  value       = var.enable_cognito_auth ? module.cognito[0].hosted_ui_url : null
+}

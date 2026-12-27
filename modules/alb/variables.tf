@@ -24,7 +24,7 @@ variable "access_log_bucket" {
 }
 
 variable "certificate_arn" {
-  description = "Optional ACM certificate ARN used to enable HTTPS and redirect HTTP to HTTPS."
+  description = "ACM certificate ARN used to enable HTTPS and redirect HTTP to HTTPS."
   type        = string
   default     = null
 }
@@ -38,4 +38,38 @@ variable "enable_deletion_protection" {
 variable "tags" {
   description = "Common resource tags."
   type        = map(string)
+}
+
+variable "enable_cognito_auth" {
+  description = "Require Cognito authentication before forwarding HTTPS requests."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_cognito_auth || (
+      var.cognito_user_pool_arn != null &&
+      var.cognito_user_pool_client_id != null &&
+      var.cognito_user_pool_domain != null &&
+      var.certificate_arn != null
+    )
+    error_message = "Cognito authentication requires a certificate, user pool ARN, app client ID, and user pool domain."
+  }
+}
+
+variable "cognito_user_pool_arn" {
+  description = "Cognito user pool ARN used by the ALB authentication action."
+  type        = string
+  default     = null
+}
+
+variable "cognito_user_pool_client_id" {
+  description = "Cognito app client ID used by the ALB authentication action."
+  type        = string
+  default     = null
+}
+
+variable "cognito_user_pool_domain" {
+  description = "Cognito hosted UI domain prefix used by the ALB authentication action."
+  type        = string
+  default     = null
 }

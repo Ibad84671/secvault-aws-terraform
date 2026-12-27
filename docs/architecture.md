@@ -74,3 +74,17 @@ A single NAT Gateway is the default to keep development costs manageable. Settin
 ### HTTPS
 
 The ALB accepts an ACM certificate ARN. When provided, HTTP is redirected to HTTPS and the TLS listener uses a modern TLS 1.2/1.3 security policy. Without a certificate, the project remains usable over HTTP for demo environments.
+
+## Cognito dashboard authentication
+
+When `enable_cognito_auth = true`, the ALB HTTPS listener runs an `authenticate-cognito` action before its forward action. Unauthenticated browser requests are redirected to the Cognito hosted UI; the ALB accepts the OAuth authorization response at `/oauth2/idpresponse` and forwards authenticated requests to the private application target group.
+
+The user pool is configured with:
+- Email-based usernames and administrator-created accounts only.
+- Required software-token (TOTP) MFA.
+- A strong temporary-password policy.
+- OAuth authorization-code flow and a generated app-client secret used by the ALB.
+
+The feature requires an issued ACM certificate in the ALB's Region and a DNS hostname covered by that certificate. HTTP redirects to HTTPS whenever a certificate is configured. The Cognito hosted UI uses an AWS-managed regional domain prefix; the application hostname remains customer-owned.
+
+The target group's `/health` health check continues to reach application targets directly, so it does not need an interactive Cognito session. The Flask application remains private behind the ALB security group.
