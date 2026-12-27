@@ -236,7 +236,7 @@ trivy config .
 
 GitHub Actions runs formatting, validation, Checkov, Trivy, and an optional Terraform plan when an AWS OIDC plan role is configured as the repository variable `AWS_PLAN_ROLE_ARN`.
 
-The security scanners are configured as advisory in CI so a newly introduced scanner rule does not silently block infrastructure delivery. Findings are uploaded to GitHub Code Scanning and must be reviewed; this is intentionally different from suppressing findings.
+Checkov and Trivy run in advisory mode in CI. Their findings are printed in the workflow logs and must be reviewed; scanner findings do not silently block Terraform formatting or validation.
 
 ## 🔄 Drift Detection
 
