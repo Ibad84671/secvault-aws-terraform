@@ -15,7 +15,7 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
     condition {
       test = "StringEquals"
       variable = "aws:SourceArn"
-      values = [aws_cloudtrail.this.arn]
+      values = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:trail/${var.project_name}-trail"]
     }
   }
 
@@ -36,7 +36,7 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
     condition {
       test = "StringEquals"
       variable = "aws:SourceArn"
-      values = [aws_cloudtrail.this.arn]
+      values = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:trail/${var.project_name}-trail"]
     }
   }
 
@@ -159,7 +159,13 @@ resource "aws_iam_role" "flow_logs" {
 data "aws_iam_policy_document" "flow_logs" {
   statement {
     effect = "Allow"
-    actions = ["logs:CreateLogStream", "logs:DescribeLogGroups", "logs:DescribeLogStreams", "logs:PutLogEvents"]
+    actions = ["logs:DescribeLogGroups"]
+    resources = ["*"]
+  }
+
+  statement {
+    effect = "Allow"
+    actions = ["logs:CreateLogStream", "logs:DescribeLogStreams", "logs:PutLogEvents"]
     resources = ["${aws_cloudwatch_log_group.vpc_flow.arn}:*"]
   }
 }
