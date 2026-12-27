@@ -16,8 +16,9 @@ chown ec2-user:ec2-user /opt/secvault
 
 sudo -u ec2-user git clone --depth 1 --branch "${app_git_ref}" "${app_repository}" /opt/secvault/app
 
-python3 -m pip install --upgrade pip
-python3 -m pip install -r /opt/secvault/app/app/requirements.txt
+python3 -m venv /opt/secvault/venv
+/opt/secvault/venv/bin/python -m pip install --upgrade pip
+/opt/secvault/venv/bin/python -m pip install -r /opt/secvault/app/app/requirements.txt
 
 SECRET_JSON="$(aws secretsmanager get-secret-value --secret-id "${db_secret_arn}" --query SecretString --output text)"
 DB_HOST="$(jq -r '.host' <<<"$SECRET_JSON")"
@@ -72,7 +73,7 @@ User=ec2-user
 Group=ec2-user
 WorkingDirectory=/opt/secvault/app
 EnvironmentFile=/etc/secvault/secvault.env
-ExecStart=/usr/local/bin/gunicorn --bind 0.0.0.0:5000 --workers 2 --access-logfile - --error-logfile - app.app:app
+ExecStart=/opt/secvault/venv/bin/gunicorn --bind 0.0.0.0:5000 --workers 2 --access-logfile - --error-logfile - app.app:app
 Restart=always
 RestartSec=10
 NoNewPrivileges=true
