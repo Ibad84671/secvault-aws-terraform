@@ -82,8 +82,8 @@ resource "aws_launch_template" "app" {
   }))
 
   metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required"
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
     http_put_response_hop_limit = 1
   }
 
@@ -92,22 +92,22 @@ resource "aws_launch_template" "app" {
 
     ebs {
       encrypted             = true
-      volume_type            = "gp3"
-      volume_size            = 20
+      volume_type           = "gp3"
+      volume_size           = 20
       delete_on_termination = true
     }
   }
 
   tag_specifications {
     resource_type = "instance"
-    tags = merge(var.tags, {
+    tags          = merge(var.tags, {
       Name = "${var.project_name}-app-instance"
     })
   }
 
   tag_specifications {
     resource_type = "volume"
-    tags = merge(var.tags, {
+    tags          = merge(var.tags, {
       Name = "${var.project_name}-app-volume"
     })
   }
