@@ -1,10 +1,10 @@
-# 🔐 SecVault
+# SecVault
 
-**Production-minded AWS security infrastructure engineered with Terraform.**
+A Terraform project that provisions a three-tier AWS environment with a focus on network isolation, IAM, encryption, audit logging, and security monitoring.
 
-SecVault is a security-focused AWS 3-tier workload that demonstrates defense-in-depth across identity, network isolation, encryption, audit logging, threat detection, alerting, and Infrastructure as Code.
+The stack includes a VPC, public and private subnets across Availability Zones, an Application Load Balancer, an EC2 Auto Scaling group, and a private RDS MySQL database. It also configures CloudTrail, GuardDuty, VPC Flow Logs, EventBridge alerts, and supporting security controls.
 
-> Security is treated as a system: prevent exposure, reduce privilege, capture evidence, detect meaningful events, and automate the response path.
+This is a portfolio and learning project. Review the deployment and cost notes before creating resources in an AWS account.
 
 [![Terraform CI](https://github.com/Ibad84671/secvault-aws-terraform/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/Ibad84671/secvault-aws-terraform/actions/workflows/terraform-ci.yml)
 [![Terraform](https://img.shields.io/badge/Terraform-1.11%2B-623CE4?logo=terraform)](https://www.terraform.io/)
