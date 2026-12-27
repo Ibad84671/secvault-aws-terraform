@@ -224,7 +224,7 @@ data "aws_iam_policy_document" "security_topic" {
     condition {
       test     = "ArnEquals"
       variable = "aws:SourceArn"
-      values   = compact([
+      values = compact([
         var.enable_guardduty ? aws_cloudwatch_event_rule.guardduty[0].arn : null,
         aws_cloudwatch_event_rule.iam_changes.arn,
         var.enable_security_hub ? aws_cloudwatch_event_rule.securityhub[0].arn : null,
@@ -286,7 +286,7 @@ resource "aws_cloudwatch_event_rule" "iam_changes" {
     source = ["aws.iam"]
     detail = {
       eventSource = ["iam.amazonaws.com"]
-      eventName   = [
+      eventName = [
         "CreateUser", "DeleteUser", "CreateRole", "DeleteRole",
         "AttachUserPolicy", "DetachUserPolicy", "AttachRolePolicy", "DetachRolePolicy",
         "PutUserPolicy", "DeleteUserPolicy", "PutRolePolicy", "DeleteRolePolicy",
