@@ -20,7 +20,7 @@ data "aws_iam_policy_document" "db_kms" {
       type        = "Service"
       identifiers = ["rds.amazonaws.com"]
     }
-    actions = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt", "kms:GenerateDataKey*", "kms:CreateGrant"]
+    actions   = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt", "kms:GenerateDataKey*", "kms:CreateGrant"]
     resources = ["*"]
     condition {
       test     = "StringEquals"
@@ -36,7 +36,7 @@ data "aws_iam_policy_document" "db_kms" {
       type        = "Service"
       identifiers = ["secretsmanager.amazonaws.com"]
     }
-    actions = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt", "kms:GenerateDataKey*"]
+    actions   = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt", "kms:GenerateDataKey*"]
     resources = ["*"]
     condition {
       test     = "StringEquals"
@@ -75,14 +75,14 @@ resource "aws_db_subnet_group" "this" {
 }
 
 resource "aws_db_instance" "mysql" {
-  identifier           = "${var.project_name}-rds"
-  engine               = "mysql"
-  engine_version       = "8.0"
-  instance_class       = var.db_instance_class
-  allocated_storage    = var.allocated_storage
+  identifier            = "${var.project_name}-rds"
+  engine                = "mysql"
+  engine_version        = "8.0"
+  instance_class        = var.db_instance_class
+  allocated_storage     = var.allocated_storage
   max_allocated_storage = max(var.allocated_storage * 2, 100)
-  storage_type         = "gp3"
-  storage_encrypted    = true
+  storage_type          = "gp3"
+  storage_encrypted     = true
   kms_key_id            = aws_kms_key.db.arn
 
   db_name  = var.db_name
@@ -102,9 +102,9 @@ resource "aws_db_instance" "mysql" {
 
   enabled_cloudwatch_logs_exports = ["error", "general", "slowquery"]
   auto_minor_version_upgrade      = true
-  deletion_protection              = var.deletion_protection
-  multi_az                         = var.multi_az
-  skip_final_snapshot              = var.skip_final_snapshot
+  deletion_protection             = var.deletion_protection
+  multi_az                        = var.multi_az
+  skip_final_snapshot             = var.skip_final_snapshot
 
   tags = merge(var.tags, {
     Name = "${var.project_name}-rds"
