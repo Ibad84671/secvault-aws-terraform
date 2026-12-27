@@ -1,4 +1,4 @@
-# SecVault
+# SecVault: Secure Three-Tier AWS Infrastructure with Terraform
 
 A Terraform project that provisions a three-tier AWS environment with a focus on network isolation, IAM, encryption, audit logging, and security monitoring.
 
