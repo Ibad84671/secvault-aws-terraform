@@ -5,7 +5,7 @@ exec > >(tee /var/log/secvault-bootstrap.log | logger -t secvault-bootstrap -s 2
 
 echo "[SecVault] Starting secure application bootstrap"
 
-export AWS_DEFAULT_REGION='${aws_region}'
+export AWS_DEFAULT_REGION=''${aws_region}''
 
 dnf update -y
 dnf install -y git python3 python3-pip jq
@@ -14,17 +14,17 @@ rm -rf /opt/secvault
 mkdir -p /opt/secvault
 chown ec2-user:ec2-user /opt/secvault
 
-sudo -u ec2-user git clone --depth 1 --branch '${app_git_ref}' '${app_repository}' /opt/secvault/app
+sudo -u ec2-user git clone --depth 1 --branch ''${app_git_ref}'' ''${app_repository}'' /opt/secvault/app
 
 python3 -m pip install --upgrade pip
 python3 -m pip install -r /opt/secvault/app/app/requirements.txt
 
-SECRET_JSON="$$(aws secretsmanager get-secret-value --secret-id '${db_secret_arn}' --query SecretString --output text)"
-DB_HOST="$$(jq -r '.host' <<<"$$SECRET_JSON")"
-DB_USER="$$(jq -r '.username' <<<"$$SECRET_JSON")"
-DB_PASSWORD="$$(jq -r '.password' <<<"$$SECRET_JSON")"
+SECRET_JSON="$(aws secretsmanager get-secret-value --secret-id ''${db_secret_arn}'' --query SecretString --output text)"
+DB_HOST="$(jq -r '.host' <<<"$SECRET_JSON")"
+DB_USER="$(jq -r '.username' <<<"$SECRET_JSON")"
+DB_PASSWORD="$(jq -r '.password' <<<"$SECRET_JSON")"
 
-export DB_HOST DB_USER DB_PASSWORD DB_NAME='${db_name}'
+export DB_HOST DB_USER DB_PASSWORD DB_NAME=''${db_name}''
 python3 - <<'PY'
 import os
 from pathlib import Path
@@ -54,7 +54,7 @@ cat > /etc/secvault/secvault.env <<EOF
 DB_HOST=$${DB_HOST}
 DB_USER=$${DB_USER}
 DB_PASSWORD=$${DB_PASSWORD}
-DB_NAME=${db_name}
+DB_NAME=''${db_name}''
 MOCK_MODE=false
 EOF
 chmod 0600 /etc/secvault/secvault.env
