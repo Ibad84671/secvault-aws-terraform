@@ -173,7 +173,7 @@ variable "cloudtrail_retention_days" {
 variable "tags" {
   description = "Additional tags merged with SecVault standard Project, Environment, and ManagedBy tags."
   type        = map(string)
-  default     = {
+  default = {
     SecurityClassification = "security-infrastructure"
   }
 }
