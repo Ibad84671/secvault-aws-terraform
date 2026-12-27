@@ -100,14 +100,14 @@ resource "aws_launch_template" "app" {
 
   tag_specifications {
     resource_type = "instance"
-    tags          = merge(var.tags, {
+    tags = merge(var.tags, {
       Name = "${var.project_name}-app-instance"
     })
   }
 
   tag_specifications {
     resource_type = "volume"
-    tags          = merge(var.tags, {
+    tags = merge(var.tags, {
       Name = "${var.project_name}-app-volume"
     })
   }
