@@ -74,8 +74,9 @@ resource "aws_launch_template" "app" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data.sh", {
-    db_secret_arn = var.db_secret_arn
-    db_name       = var.db_name
+    aws_region     = data.aws_region.current.name
+    db_secret_arn  = var.db_secret_arn
+    db_name        = var.db_name
     app_repository = var.app_repository
     app_git_ref    = var.app_git_ref
   }))
