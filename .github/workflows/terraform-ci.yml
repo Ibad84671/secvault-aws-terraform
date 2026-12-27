@@ -35,6 +35,9 @@ jobs:
       - name: Terraform fmt
         run: terraform fmt -check -recursive
 
+      - name: Validate EC2 bootstrap shell syntax
+        run: bash -n modules/asg/user_data.sh
+
       - name: Terraform init
         run: terraform init -backend=false
 
