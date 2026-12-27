@@ -31,15 +31,15 @@ resource "aws_iam_role_policy_attachment" "ssm_core" {
 
 data "aws_iam_policy_document" "db_secret_read" {
   statement {
-    sid       = "ReadOnlyApplicationDatabaseSecret"
-    effect    = "Allow"
+    sid    = "ReadOnlyApplicationDatabaseSecret"
+    effect = "Allow"
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [var.db_secret_arn]
   }
 
   statement {
-    sid       = "DecryptOnlyThroughSecretsManager"
-    effect    = "Allow"
+    sid    = "DecryptOnlyThroughSecretsManager"
+    effect = "Allow"
     actions   = ["kms:Decrypt"]
     resources = [var.db_secret_kms_key_arn]
 
@@ -114,8 +114,8 @@ resource "aws_launch_template" "app" {
 }
 
 resource "aws_autoscaling_group" "app" {
-  name                      = "${var.project_name}-asg"
-  vpc_zone_identifier       = var.app_subnet_ids
+  name                = "${var.project_name}-asg"
+  vpc_zone_identifier = var.app_subnet_ids
   target_group_arns         = [var.alb_target_group_arn]
   health_check_type         = "ELB"
   health_check_grace_period = 300
