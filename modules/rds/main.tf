@@ -101,10 +101,10 @@ resource "aws_db_instance" "mysql" {
   copy_tags_to_snapshot   = true
 
   enabled_cloudwatch_logs_exports = ["error", "general", "slowquery"]
-  auto_minor_version_upgrade = true
-  deletion_protection        = var.deletion_protection
-  multi_az                   = var.multi_az
-  skip_final_snapshot        = var.skip_final_snapshot
+  auto_minor_version_upgrade      = true
+  deletion_protection             = var.deletion_protection
+  multi_az                        = var.multi_az
+  skip_final_snapshot             = var.skip_final_snapshot
 
   tags = merge(var.tags, {
     Name = "${var.project_name}-rds"
