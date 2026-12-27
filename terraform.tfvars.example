@@ -10,7 +10,7 @@ project_name = "secvault"
 
 # Cost / resilience trade-off.
 single_nat_gateway = true
-delection_protection = false
+deletion_protection = false
 multi_az = false
 
 # Optional security alert subscription. SNS will send a confirmation email.
