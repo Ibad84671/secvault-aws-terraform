@@ -124,9 +124,17 @@ resource "aws_route_table_association" "app" {
   route_table_id = aws_route_table.private[count.index].id
 }
 
+resource "aws_route_table" "db" {
+  vpc_id = aws_vpc.this.id
+
+  tags = merge(var.tags, {
+    Name = "${var.project_name}-db-rt"
+  })
+}
+
 resource "aws_route_table_association" "db" {
   count = length(aws_subnet.db)
 
   subnet_id      = aws_subnet.db[count.index].id
-  route_table_id = aws_route_table.private[count.index].id
+  route_table_id = aws_route_table.db.id
 }
