@@ -5,6 +5,8 @@ exec > >(tee /var/log/secvault-bootstrap.log | logger -t secvault-bootstrap -s 2
 
 echo "[SecVault] Starting secure application bootstrap"
 
+export AWS_DEFAULT_REGION='${aws_region}'
+
 dnf update -y
 dnf install -y git python3 python3-pip jq
 
