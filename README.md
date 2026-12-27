@@ -19,6 +19,7 @@ SecVault is intentionally more than a collection of AWS resources. It is an audi
 
 - **Identity:** EC2 uses IAM roles and SSM instead of SSH keys.
 - **Network:** public ALB → private application tier → private RDS tier.
+- **Subnet isolation:** application subnets use the NAT route; database subnets have a separate route table with no internet default route.
 - **Secrets:** RDS manages the master password in Secrets Manager; the password is never committed or templated into Terraform/user data.
 - **Encryption:** RDS and its managed secret use a customer-managed KMS key; audit logs use SSE-S3.
 - **Audit:** multi-region CloudTrail with log-file validation and protected S3 retention.
