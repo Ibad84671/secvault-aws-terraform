@@ -19,7 +19,7 @@ sudo -u ec2-user git clone --depth 1 --branch "${app_git_ref}" "${app_repository
 python3 -m pip install --upgrade pip
 python3 -m pip install -r /opt/secvault/app/app/requirements.txt
 
-SECRET_JSON="$(aws secretsmanager get-secret-value --secret-id ''${db_secret_arn}'' --query SecretString --output text)"
+SECRET_JSON="$(aws secretsmanager get-secret-value --secret-id "${db_secret_arn}" --query SecretString --output text)"
 DB_HOST="$(jq -r '.host' <<<"$SECRET_JSON")"
 DB_USER="$(jq -r '.username' <<<"$SECRET_JSON")"
 DB_PASSWORD="$(jq -r '.password' <<<"$SECRET_JSON")"
